@@ -74,7 +74,18 @@ export const createEventSchema = z.object({
   registrationEndDate: z.string().or(z.date()),
   maxCapacity: z.coerce.number().min(1, 'Max capacity must be at least 1'),
   bannerUrl: z.string().url().optional().nullable().or(z.literal('')),
-  status: z.enum(['DRAFT', 'PUBLISHED', 'REGISTRATION_OPEN', 'REGISTRATION_CLOSED', 'ONGOING', 'COMPLETED', 'CANCELLED']).default('PUBLISHED'),
+  status: z.enum([
+    'DRAFT',
+    'PENDING_APPROVAL',
+    'APPROVED',
+    'PUBLISHED',
+    'REGISTRATION_OPEN',
+    'REGISTRATION_CLOSED',
+    'ONGOING',
+    'COMPLETED',
+    'CANCELLED',
+    'REJECTED',
+  ]).default('PENDING_APPROVAL'),
 });
 
 export const updateEventSchema = createEventSchema.partial();

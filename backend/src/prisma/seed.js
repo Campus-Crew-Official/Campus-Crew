@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting Campus Crew database seeding with NITW Campus Clubs...');
+  console.log('🌱 Starting Campus Crew database seeding with 5 core clubs and active memberships...');
 
   // Clean existing tables in reverse dependency order
   await prisma.notificationPreference.deleteMany();
@@ -27,7 +27,7 @@ async function main() {
 
   const defaultPasswordHash = await bcrypt.hash('Password123!', 10);
 
-  // 1. Create Users
+  // 1. Create Core Platform Users
   const admin = await prisma.user.create({
     data: {
       email: 'admin@campuscrew.edu',
@@ -63,6 +63,48 @@ async function main() {
       name: 'Sarah Jenkins',
       rollNumber: 'DS2023018',
       department: 'Design & Visual Arts',
+      year: 3,
+      role: 'COORDINATOR',
+      status: 'ACTIVE',
+      avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150',
+    },
+  });
+
+  const coordinator3 = await prisma.user.create({
+    data: {
+      email: 'rohan.kumar@campuscrew.edu',
+      passwordHash: defaultPasswordHash,
+      name: 'Rohan Kumar',
+      rollNumber: 'HS2023012',
+      department: 'Humanities & Social Sciences',
+      year: 3,
+      role: 'COORDINATOR',
+      status: 'ACTIVE',
+      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
+    },
+  });
+
+  const coordinator4 = await prisma.user.create({
+    data: {
+      email: 'tanvi.gupta@campuscrew.edu',
+      passwordHash: defaultPasswordHash,
+      name: 'Tanvi Gupta',
+      rollNumber: 'ME2023055',
+      department: 'Mechanical Engineering',
+      year: 3,
+      role: 'COORDINATOR',
+      status: 'ACTIVE',
+      avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+    },
+  });
+
+  const coordinator5 = await prisma.user.create({
+    data: {
+      email: 'neha.kulkarni@campuscrew.edu',
+      passwordHash: defaultPasswordHash,
+      name: 'Neha Kulkarni',
+      rollNumber: 'EE2023088',
+      department: 'Electrical Engineering',
       year: 3,
       role: 'COORDINATOR',
       status: 'ACTIVE',
@@ -112,7 +154,33 @@ async function main() {
     },
   });
 
-  const allUsers = [admin, coordinator1, coordinator2, student1, student2, student3];
+  const student4 = await prisma.user.create({
+    data: {
+      email: 'kavya.i@campuscrew.edu',
+      passwordHash: defaultPasswordHash,
+      name: 'Kavya Iyer',
+      rollNumber: 'BT2024021',
+      department: 'Biotechnology',
+      year: 2,
+      role: 'STUDENT',
+      status: 'ACTIVE',
+      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+    },
+  });
+
+  const allUsers = [
+    admin,
+    coordinator1,
+    coordinator2,
+    coordinator3,
+    coordinator4,
+    coordinator5,
+    student1,
+    student2,
+    student3,
+    student4,
+  ];
+
   for (const u of allUsers) {
     await prisma.notificationPreference.create({
       data: {
@@ -127,338 +195,114 @@ async function main() {
     });
   }
 
-  // 2. Create the 25 NITW Campus Clubs
-  const clubsData = [
-    {
+  // 2. Create the 5 Core Campus Clubs
+  const sdcClub = await prisma.club.create({
+    data: {
+      name: 'Software Development Club',
+      slug: 'software-development-club',
+      description: 'The premier student coding hub driving full-stack engineering, open source projects, hackathons, and software excellence across campus.',
+      category: 'TECHNICAL',
+      facultyCoordinator: 'Dr. T. Sunil Kumar',
+      studentCoordinatorId: coordinator1.id,
+      contactEmail: 'sdc@nitw.ac.in',
+      contactPhone: '9848022111',
+      status: 'APPROVED',
+      logoUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=200',
+      bannerUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1000',
+    },
+  });
+
+  const photoClub = await prisma.club.create({
+    data: {
       name: 'Photography Club',
       slug: 'photography-club',
       description: 'Capturing campus moments, visual storytelling, photo exhibitions, photo-walks, and masterclasses in digital photography and editing.',
       category: 'CULTURAL',
       facultyCoordinator: 'Prof. Satti Venu Gopala Kumari',
-      contactPhone: '8897489096',
+      studentCoordinatorId: coordinator2.id,
       contactEmail: 'svenu@nitw.ac.in',
+      contactPhone: '8897489096',
       status: 'APPROVED',
       logoUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=200',
       bannerUrl: 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1000',
     },
-    {
-      name: 'Science & Astronomy Club',
-      slug: 'science-astronomy-club',
-      description: 'Fostering scientific curiosity, night-sky gazing, telescope observations, astrophotography, and seminars on physics and astrophysics.',
-      category: 'ACADEMIC',
-      facultyCoordinator: 'Prof. Satyanand Abraham',
-      contactPhone: '9820727846',
-      contactEmail: 'abrahams@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=1000',
-    },
-    {
+  });
+
+  const litClub = await prisma.club.create({
+    data: {
       name: 'Literary & Debating Club',
       slug: 'literary-debating-club',
       description: 'The premier forum for parliamentary debates, creative writing, poetry slams, public speaking, model united nations, and literary publications.',
       category: 'CULTURAL',
       facultyCoordinator: 'Prof. Satyam Gupta',
-      contactPhone: '9452887114',
+      studentCoordinatorId: coordinator3.id,
       contactEmail: 'gsatyam@nitw.ac.in',
+      contactPhone: '9452887114',
       status: 'APPROVED',
       logoUrl: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=200',
       bannerUrl: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=1000',
     },
-    {
-      name: 'Painting & Animation Club',
-      slug: 'painting-animation-club',
-      description: 'Nurturing visual artists, illustrators, 2D/3D animators, digital painters, and conducting fine arts exhibitions across the campus.',
-      category: 'CULTURAL',
-      facultyCoordinator: 'Prof. Anbumathi P',
-      contactPhone: '8056628775',
-      contactEmail: 'anbu@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=1000',
-    },
-    {
-      name: 'Dance & Dramatic Club',
-      slug: 'dance-dramatic-club',
-      description: 'Bringing stories alive through stage plays, street plays (nukkad natak), classical and contemporary dance performances, and theatrical workshops.',
-      category: 'CULTURAL',
-      facultyCoordinator: 'Prof. Leela Manohar Aeshala',
-      studentCoordinatorId: coordinator2.id,
-      contactPhone: '8351988928',
-      contactEmail: 'leela_manohar@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1000',
-    },
-    {
-      name: 'Business & Finance Club',
-      slug: 'business-finance-club',
-      description: 'Empowering students with financial literacy, stock pitch competitions, algorithmic trading simulations, market research, and wealth management workshops.',
-      category: 'ENTREPRENEURSHIP',
-      facultyCoordinator: 'Prof. Muhammed Shafi M. K.',
-      contactPhone: '7207447589',
-      contactEmail: 'shafimk@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=1000',
-    },
-    {
-      name: 'TEDx & Quiz Club',
-      slug: 'tedx-quiz-club',
-      description: 'Hosting TEDx events, intellectual trivia contests, general knowledge challenges, and thought-provoking speaker sessions with global leaders.',
-      category: 'ACADEMIC',
-      facultyCoordinator: 'Prof. Surya Kanta Ghosh',
-      contactPhone: '9820702782',
-      contactEmail: 'skghosh@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=1000',
-    },
-    {
-      name: 'R & D Club',
-      slug: 'rnd-club',
-      description: 'Promoting student-led multidisciplinary research, patent applications, research paper publications, and high-impact innovative prototypes.',
-      category: 'TECHNICAL',
-      facultyCoordinator: 'Prof. M. Srinivas, CS',
-      contactPhone: '8897064421',
-      contactEmail: 'msv@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1000',
-    },
-    {
-      name: 'Music & Film Club',
-      slug: 'music-film-club',
-      description: 'Uniting passionate vocalists, instrumental bands, short filmmakers, sound engineers, and hosting campus musical festivals and film screenings.',
-      category: 'CULTURAL',
-      facultyCoordinator: 'Ch. Sampath Kumar',
-      contactPhone: '8331071528',
-      contactEmail: 'drsam@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1487180144351-b8472da7d491?w=1000',
-    },
-    {
-      name: 'Nature & Value Education Club',
-      slug: 'nature-value-education-club',
-      description: 'Inspiring ethical leadership, wildlife conservation, nature trekking, mindfulness sessions, and values-based holistic education.',
-      category: 'SOCIAL',
-      facultyCoordinator: 'Prof. Surajbhan Sevda',
-      contactPhone: '9929565697',
-      contactEmail: 'sevdasuraj@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1511497584788-87676104235f?w=1000',
-    },
-    {
-      name: 'Health & Fitness Club',
-      slug: 'health-fitness-club',
-      description: 'Promoting athletic fitness, calisthenics, gym guidance, yoga, nutrition awareness, marathon training, and active wellness on campus.',
-      category: 'SPORTS',
-      facultyCoordinator: 'Prof. Prakash Kodali',
-      contactPhone: '8074035659',
-      contactEmail: 'Kprakash@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1000',
-    },
-    {
-      name: 'Software Development Club',
-      slug: 'software-development-club',
-      description: 'The premier software engineering collective building open-source projects, campus utilities, full-stack web and mobile apps, and hackathons.',
-      category: 'TECHNICAL',
-      facultyCoordinator: 'Prof. Shivadarshan S. L.',
-      studentCoordinatorId: coordinator1.id,
-      contactPhone: '9743413637',
-      contactEmail: 'shivadarshan@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1000',
-    },
-    {
-      name: 'Sustainability Club',
-      slug: 'sustainability-club',
-      description: 'Championing environmental stewardship, zero-waste initiatives, renewable energy campaigns, green campus audits, and tree plantations.',
-      category: 'SOCIAL',
-      facultyCoordinator: 'Prof. Srinivasan Pradabane',
-      contactPhone: '8332969289',
-      contactEmail: 'spradabane@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=1000',
-    },
-    {
-      name: 'Ek Bharat Shreshtha Bharat',
-      slug: 'ek-bharat-shreshtha-bharat',
-      description: 'Celebrating the cultural diversity of India, inter-state language exchange, folklore, traditional arts, and national unity festivals.',
-      category: 'CULTURAL',
-      facultyCoordinator: 'Puttapati Sampath Kumar',
-      contactPhone: '8497968889',
-      contactEmail: 'pskr@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1000',
-    },
-    {
-      name: 'SPIC-MACAY Heritage',
-      slug: 'spic-macay-heritage',
-      description: 'Promoting Indian classical music, classical dance traditions, folk crafts, and hosting national maestro lecture-demonstrations.',
-      category: 'CULTURAL',
-      facultyCoordinator: 'Prof. Bhookya Nagu',
-      contactPhone: '8332969287',
-      contactEmail: 'nagubhukya@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1514533212735-5df27d970db0?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=1000',
-    },
-    {
+  });
+
+  const roboticsClub = await prisma.club.create({
+    data: {
       name: 'Robotics Club',
       slug: 'robotics-club',
-      description: 'Designing autonomous rovers, combat bots, drone swarms, industrial automation systems, and competing in national and global Robocon events.',
+      description: 'Designing autonomous rovers, combat bots, drone avionics, embedded electronics, and competing in national robotics challenges.',
       category: 'TECHNICAL',
-      facultyCoordinator: 'Prof. Krishna Prakash Yadav',
-      contactPhone: '9451134843',
-      contactEmail: 'kpyadav@nitw.ac.in',
+      facultyCoordinator: 'Prof. V. Vasu',
+      studentCoordinatorId: coordinator4.id,
+      contactEmail: 'vasu@nitw.ac.in',
+      contactPhone: '9490164972',
       status: 'APPROVED',
       logoUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1000',
+      bannerUrl: 'https://media.istockphoto.com/id/2210278635/photo/advanced-robotics-operates-in-a-high-tech-assembly-line-for-electronic-devices-at-a.webp?a=1&b=1&s=612x612&w=0&k=20&c=wH867qR08Q79fVX8Frq8ySVnoWvLiSHrK4dMwac4CR0=',
     },
-    {
-      name: 'Youth Red Cross',
-      slug: 'youth-red-cross',
-      description: 'Humanitarian service society organizing blood donation drives, certified first-aid workshops, disaster preparedness, and community health camps.',
-      category: 'SOCIAL',
-      facultyCoordinator: 'Prof. Sweta Kumari',
-      contactPhone: '8797989659',
-      contactEmail: 'ksweta@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?w=1000',
-    },
-    {
-      name: 'Entrepreneurship Club',
-      slug: 'entrepreneurship-club',
-      description: 'Igniting student ventures through incubation support, founder fireside chats, pitch days, venture capital connects, and E-Summit.',
-      category: 'ENTREPRENEURSHIP',
-      facultyCoordinator: 'Prof. Altaf Q. H. Badar',
-      contactPhone: '9890068893',
-      contactEmail: 'altafbadar@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1000',
-    },
-    {
-      name: 'Satellite & Electronic Amateur Club',
-      slug: 'satellite-electronic-amateur-club',
-      description: 'Pioneering student satellite payloads, CubeSat telemetry, RF receiver design, high-frequency circuits, and space communication experiments.',
-      category: 'TECHNICAL',
-      facultyCoordinator: 'Prof. Chayan Bhar',
-      contactPhone: '7908826629',
-      contactEmail: 'cbhar@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1000',
-    },
-    {
+  });
+
+  const igClub = await prisma.club.create({
+    data: {
       name: 'Innovation Garage',
       slug: 'innovation-garage',
-      description: 'The 24/7 maker and prototyping hub equipped with 3D printers, laser cutters, embedded hardware benches, and rapid prototyping tools.',
+      description: 'Campus 24/7 makerspace, student incubator, prototype testing lab, design sprints, and startup venture development center.',
       category: 'ENTREPRENEURSHIP',
-      facultyCoordinator: 'Prof. Prasanth Anand Kumar L.',
-      contactPhone: '9840845194',
-      contactEmail: 'prasanth_anand@nitw.ac.in',
+      facultyCoordinator: 'Prof. P. Srihari Rao',
+      studentCoordinatorId: coordinator5.id,
+      contactEmail: 'srihari@nitw.ac.in',
+      contactPhone: '9440174548',
       status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1000',
+      logoUrl: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=200',
+      bannerUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=1000',
     },
-    {
-      name: 'Media Club',
-      slug: 'media-club',
-      description: 'The official voice of campus life managing digital journalism, student newsletters, festival photography, podcasts, and event broadcasting.',
-      category: 'OTHER',
-      facultyCoordinator: 'Prof. Maroju Naresh Kumar',
-      contactPhone: '7569574698',
-      contactEmail: 'mnareshkumar@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000',
-    },
-    {
-      name: 'Models & Prototype Club',
-      slug: 'models-prototype-club',
-      description: 'Mechanical modeling, aeromodelling, CAD simulation, miniature fabrication, and aerodynamic wind-tunnel testing for engineering innovations.',
-      category: 'TECHNICAL',
-      facultyCoordinator: 'Prof. S. Shankar',
-      contactPhone: '8332969259',
-      contactEmail: 'ss@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1504917599217-d4dc5ebe6122?w=1000',
-    },
-    {
-      name: 'HAM ARC Club',
-      slug: 'ham-arc-club',
-      description: 'Amateur radio communication, emergency disaster wireless networks, antenna construction, Morse code training, and government HAM licensing.',
-      category: 'TECHNICAL',
-      facultyCoordinator: 'Prof. Prithvi Pothupogu',
-      contactPhone: '8332969360',
-      contactEmail: 'prithvi@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=1000',
-    },
-    {
-      name: 'NSS (National Service Scheme)',
-      slug: 'nss-nitw',
-      description: 'Fostering community service, rural school mentorship, village adoption programs, digital literacy, and environmental cleanliness drives.',
-      category: 'SOCIAL',
-      facultyCoordinator: 'Dr. Murali Mohan S.',
-      contactPhone: '8332969403',
-      contactEmail: 'murali@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1000',
-    },
-    {
-      name: 'National Cadet Corps (NCC)',
-      slug: 'ncc-nitw',
-      description: 'Instilling character, military drill training, discipline, leadership, adventure expeditions, shooting practice, and national defense preparedness.',
-      category: 'OTHER',
-      facultyCoordinator: 'Dr. Sudheer Kumar Yamsani',
-      contactPhone: '8486367769',
-      contactEmail: 'skyamsani@nitw.ac.in',
-      status: 'APPROVED',
-      logoUrl: 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=200',
-      bannerUrl: 'https://images.unsplash.com/photo-1508873696983-2df5293cb32f?w=1000',
-    },
-  ];
+  });
 
-  const createdClubs = {};
-  for (const club of clubsData) {
-    const created = await prisma.club.create({
-      data: club,
-    });
-    createdClubs[club.slug] = created;
-  }
-
-  const sdcClub = createdClubs['software-development-club'];
-  const danceClub = createdClubs['dance-dramatic-club'];
-  const roboticsClub = createdClubs['robotics-club'];
-  const photoClub = createdClubs['photography-club'];
-  const igClub = createdClubs['innovation-garage'];
-
-  // 3. Create Club Memberships
+  // 3. Create Club Memberships (Guarantees every club has at least 2 members + coordinator)
   await prisma.clubMembership.createMany({
     data: [
+      // 1) Software Development Club: 3 members
       { clubId: sdcClub.id, userId: coordinator1.id, role: 'COORDINATOR', status: 'ACTIVE' },
       { clubId: sdcClub.id, userId: student1.id, role: 'MEMBER', status: 'ACTIVE' },
       { clubId: sdcClub.id, userId: student2.id, role: 'CORE_MEMBER', status: 'ACTIVE' },
-      { clubId: danceClub.id, userId: coordinator2.id, role: 'COORDINATOR', status: 'ACTIVE' },
-      { clubId: danceClub.id, userId: student1.id, role: 'CORE_MEMBER', status: 'ACTIVE' },
-      { clubId: danceClub.id, userId: student3.id, role: 'MEMBER', status: 'ACTIVE' },
-      { clubId: roboticsClub.id, userId: student2.id, role: 'CORE_MEMBER', status: 'ACTIVE' },
+
+      // 2) Photography Club: 3 members
+      { clubId: photoClub.id, userId: coordinator2.id, role: 'COORDINATOR', status: 'ACTIVE' },
+      { clubId: photoClub.id, userId: student2.id, role: 'MEMBER', status: 'ACTIVE' },
       { clubId: photoClub.id, userId: student3.id, role: 'MEMBER', status: 'ACTIVE' },
-      { clubId: igClub.id, userId: student1.id, role: 'MEMBER', status: 'ACTIVE' },
+
+      // 3) Literary & Debating Club: 3 members
+      { clubId: litClub.id, userId: coordinator3.id, role: 'COORDINATOR', status: 'ACTIVE' },
+      { clubId: litClub.id, userId: student1.id, role: 'MEMBER', status: 'ACTIVE' },
+      { clubId: litClub.id, userId: student3.id, role: 'CORE_MEMBER', status: 'ACTIVE' },
+
+      // 4) Robotics Club: 3 members
+      { clubId: roboticsClub.id, userId: coordinator4.id, role: 'COORDINATOR', status: 'ACTIVE' },
+      { clubId: roboticsClub.id, userId: student2.id, role: 'CORE_MEMBER', status: 'ACTIVE' },
+      { clubId: roboticsClub.id, userId: student4.id, role: 'MEMBER', status: 'ACTIVE' },
+
+      // 5) Innovation Garage: 3 members
+      { clubId: igClub.id, userId: coordinator5.id, role: 'COORDINATOR', status: 'ACTIVE' },
+      { clubId: igClub.id, userId: student1.id, role: 'CORE_MEMBER', status: 'ACTIVE' },
+      { clubId: igClub.id, userId: student4.id, role: 'MEMBER', status: 'ACTIVE' },
     ],
   });
 
@@ -474,12 +318,12 @@ async function main() {
     },
   });
 
-  const danceAuditions = await prisma.recruitmentDrive.create({
+  const photoDrive = await prisma.recruitmentDrive.create({
     data: {
-      clubId: danceClub.id,
-      title: 'Dance & Dramatic Club Annual Auditions',
-      description: 'Open call for actors, classical and western dancers, scriptwriters, and stage managers for upcoming inter-collegiate fests.',
-      requirements: 'Bring a 2-minute performance piece or portfolio. Open to all years and branches.',
+      clubId: photoClub.id,
+      title: 'Photography Club Executive Member Induction',
+      description: 'Open call for creative photographers, digital editors, and photojournalists for campus events and annual magazine coverage.',
+      requirements: 'Portfolio of 5-10 photographs. Open to all years and branches.',
       deadline: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
       status: 'OPEN',
     },
@@ -531,24 +375,24 @@ async function main() {
     },
   });
 
-  const danceFest = await prisma.event.create({
+  const photoWalk = await prisma.event.create({
     data: {
-      clubId: danceClub.id,
+      clubId: photoClub.id,
       createdById: coordinator2.id,
-      title: 'Rhythm & Expressions: Annual Theatre & Dance Gala',
-      slug: 'rhythm-and-expressions-2026',
-      description: 'An evening celebrating regional musical heritage, theatrical drama, contemporary fusion choreography, and live performances.',
-      category: 'CULTURAL_FEST',
-      venue: 'Open Air Amphitheatre',
-      startDateTime: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000),
-      endDateTime: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000 + 5 * 60 * 60 * 1000),
-      registrationStartDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-      registrationEndDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
-      maxCapacity: 250,
-      registeredCount: 1,
+      title: 'Golden Hour: Heritage Campus Photo Walk',
+      slug: 'golden-hour-campus-photowalk',
+      description: 'Explore the architectural monuments and biodiversity of NITW campus during golden hour with professional guidance from guest photographers.',
+      category: 'WORKSHOP',
+      venue: 'Heritage Quadrangle & Lake View',
+      startDateTime: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+      endDateTime: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000),
+      registrationStartDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+      registrationEndDate: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
+      maxCapacity: 60,
+      registeredCount: 2,
       status: 'REGISTRATION_OPEN',
-      checkInSecret: 'dance-fest-secret-token-2026',
-      bannerUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000',
+      checkInSecret: 'photowalk-secret-token-2026',
+      bannerUrl: 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1000',
     },
   });
 
@@ -573,7 +417,7 @@ async function main() {
     },
   });
 
-  // 6. Event Registrations
+  // 6. Event Registrations (Students only)
   await prisma.eventRegistration.createMany({
     data: [
       {
@@ -595,9 +439,15 @@ async function main() {
         status: 'REGISTERED',
       },
       {
-        eventId: danceFest.id,
+        eventId: photoWalk.id,
         userId: student1.id,
-        ticketCode: 'TKT-DF26-9001',
+        ticketCode: 'TKT-PW26-1001',
+        status: 'REGISTERED',
+      },
+      {
+        eventId: photoWalk.id,
+        userId: student3.id,
+        ticketCode: 'TKT-PW26-1002',
         status: 'REGISTERED',
       },
       {
@@ -620,8 +470,8 @@ async function main() {
     data: {
       eventId: hackCampus.id,
       roleTitle: 'Registration & Participant Check-In Lead',
-      description: 'Manage the front desk, scan QR tickets, distribute identity lanyards, and guide arriving hackathon teams.',
-      skillsRequired: 'Good communication, punctual, familiar with mobile QR scanner.',
+      description: 'Manage the front desk, verify attendee registration passes, distribute identity lanyards, and guide arriving hackathon teams.',
+      skillsRequired: 'Good communication, punctual, organized record-keeping.',
       volunteersNeeded: 6,
       status: 'OPEN',
     },
@@ -634,17 +484,6 @@ async function main() {
       description: 'Assist teams with laboratory networking, hardware peripherals, and power distribution strips.',
       skillsRequired: 'Basic networking and hardware troubleshooting skills.',
       volunteersNeeded: 4,
-      status: 'OPEN',
-    },
-  });
-
-  const volOpp3 = await prisma.volunteerOpportunity.create({
-    data: {
-      eventId: danceFest.id,
-      roleTitle: 'Stage Management & Green Room Coordinator',
-      description: 'Assist artists with microphone setups, stage transitions, and coordinate with the sound engineer.',
-      skillsRequired: 'Organized, cool-headed under pressure.',
-      volunteersNeeded: 5,
       status: 'OPEN',
     },
   });
@@ -666,10 +505,10 @@ async function main() {
       eventId: hackCampus.id,
       userId: student1.id,
       roleName: 'Registration & Participant Check-In Lead',
-      reportingTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 - 60 * 60 * 1000), // 1 hour before
+      reportingTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 - 60 * 60 * 1000),
       reportingVenue: 'Main Innovation Center Front Desk',
       status: 'ASSIGNED',
-      notes: 'Please pick up the barcode badge printer from Room 204 at 8:00 AM.',
+      notes: 'Please pick up attendee badges from Room 204 at 8:00 AM.',
     },
   });
 
@@ -696,13 +535,13 @@ async function main() {
     },
   });
 
-  // 8. Tasks
+  // 8. Tasks (Assigned to students only)
   const task1 = await prisma.task.create({
     data: {
       eventId: hackCampus.id,
       assignedToUserId: student1.id,
-      title: 'Inspect QR Check-In Scanners and Print 120 Badges',
-      description: 'Ensure the Campus Crew check-in scanners are charged, test QR scan verification, and print attendee badges.',
+      title: 'Prepare Check-In Desk and Print 120 Badges',
+      description: 'Sort attendee registration list alphabetically and print participant badges for HackCampus.',
       priority: 'HIGH',
       deadline: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
       status: 'COMPLETED',
@@ -779,13 +618,13 @@ async function main() {
     },
   });
 
-  // 10. Attendance Records
+  // 10. Attendance Records (Manual desk check-in)
   await prisma.attendance.create({
     data: {
       eventId: aiWorkshop.id,
       userId: student1.id,
       markedById: coordinator1.id,
-      method: 'QR_SCAN',
+      method: 'MANUAL',
       checkInTime: new Date(Date.now() - 2 * 60 * 60 * 1000),
     },
   });
@@ -797,7 +636,7 @@ async function main() {
       clubId: sdcClub.id,
       eventId: hackCampus.id,
       points: 10,
-      reason: 'Completed QR scanner check and badge printing task with stellar accuracy',
+      reason: 'Completed check-in desk setup and badge printing task with stellar accuracy',
       category: 'TASK_COMPLETION',
       verifiedById: coordinator1.id,
     },
@@ -833,7 +672,7 @@ async function main() {
       {
         userId: student1.id,
         title: 'Task Verified: 10 Points Awarded! 🌟',
-        message: 'Your task "Inspect QR Check-In Scanners and Print 120 Badges" has been verified by Arjun Sharma.',
+        message: 'Your task "Prepare Check-In Desk and Print 120 Badges" has been verified by Arjun Sharma.',
         type: 'TASK_STATUS',
         linkUrl: '/student/tasks',
         isRead: false,
@@ -843,7 +682,7 @@ async function main() {
         title: 'Volunteer Application Accepted!',
         message: 'You have been appointed as Registration & Participant Check-In Lead for HackCampus 2026.',
         type: 'VOLUNTEER_STATUS',
-        linkUrl: '/student/volunteer-tasks',
+        linkUrl: '/student/tasks',
         isRead: true,
         readAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
       },
@@ -867,7 +706,7 @@ async function main() {
     ],
   });
 
-  console.log(`✅ Seeding completed successfully! Created ${clubsData.length} campus clubs.`);
+  console.log(`✅ Seeding completed successfully! Created 5 campus clubs with >= 2 members each.`);
   console.log('--- DEFAULT CREDENTIALS ---');
   console.log('Admin:       admin@campuscrew.edu       / Password123!');
   console.log('Coordinator: coordinator@campuscrew.edu / Password123!');

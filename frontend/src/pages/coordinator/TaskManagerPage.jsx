@@ -259,7 +259,7 @@ export const TaskManagerPage = () => {
             <input
               type="text"
               required
-              placeholder="e.g. Set up participant QR scanners at Gate 2"
+              placeholder="e.g. Set up participant check-in desk at Gate 2"
               value={taskForm.title}
               onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"

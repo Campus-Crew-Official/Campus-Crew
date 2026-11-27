@@ -57,7 +57,7 @@ export const Badge = ({ children, variant, className = '' }) => {
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${style} ${className}`}
     >
-      {children || variant?.replace('_', ' ')}
+      {children || variant?.replace(/_/g, ' ')}
     </span>
   );
 };

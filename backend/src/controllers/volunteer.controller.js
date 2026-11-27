@@ -83,6 +83,10 @@ export const applyForOpportunity = async (req, res, next) => {
     const userId = req.user.id;
     const { note } = req.body;
 
+    if (req.user?.role === 'ADMIN') {
+      return sendError(res, 'Administrators cannot apply for volunteer positions.', 403);
+    }
+
     const opp = await prisma.volunteerOpportunity.findUnique({
       where: { id: opportunityId },
       include: { event: true },

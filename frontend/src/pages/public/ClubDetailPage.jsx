@@ -21,6 +21,7 @@ import {
   Loader2,
   FileText,
   Clock,
+  AlertCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -64,19 +65,54 @@ export const ClubDetailPage = () => {
 
   const isMember = club.members?.some((m) => m.userId === user?.id);
 
-  const handleJoinClub = async () => {
+  // Active open recruitment drives
+  const openDrives =
+    club.recruitmentDrives?.filter(
+      (d) => d.status === 'OPEN' && (!d.deadline || new Date(d.deadline) >= new Date())
+    ) || [];
+  const hasOpenDrives = openDrives.length > 0;
+
+  // Check if current logged-in user has already submitted an application to any open drive
+  const userApplication = openDrives
+    .flatMap((d) => d.applications || [])
+    .find((a) => a.userId === user?.id);
+
+  const handleJoinClub = () => {
     if (!user) {
       addToast('Please sign in to join student clubs.', 'info');
       return;
     }
-    try {
-      await api.post(`/clubs/${club.id}/join`);
-      confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
-      addToast(`Joined ${club.name} successfully!`, 'success');
-      refetch();
-    } catch (err) {
-      addToast(err.message, 'error');
+
+    if (user.role === 'ADMIN') {
+      addToast('Administrators manage clubs and do not join as student members.', 'info');
+      return;
     }
+
+    if (isMember) {
+      addToast(`You are already an active member of ${club.name}.`, 'info');
+      return;
+    }
+
+    // If recruitment drive is NOT open
+    if (!hasOpenDrives) {
+      addToast('Club recruitment is not open currently', 'warning');
+      return;
+    }
+
+    // If recruitment drive is open, but student has already applied
+    if (userApplication) {
+      addToast(
+        `You have already submitted an application for ${club.name} (Status: ${userApplication.status.replace('_', ' ')}). Applications are reviewed by club coordinators.`,
+        'info'
+      );
+      setActiveTab('recruitment');
+      return;
+    }
+
+    // If recruitment drive is open -> go to filling application
+    setActiveTab('recruitment');
+    setSelectedDrive(openDrives[0]);
+    addToast('Please complete and submit your application to join this club.', 'info');
   };
 
   const handleApplyRecruitment = async (e) => {
@@ -114,6 +150,9 @@ export const ClubDetailPage = () => {
           src={club.bannerUrl || 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200'}
           alt={club.name}
           className="w-full h-full object-cover opacity-65"
+          onError={(e) => {
+            e.currentTarget.src = 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=1200';
+          }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
 
@@ -138,10 +177,22 @@ export const ClubDetailPage = () => {
               <span className="inline-flex items-center gap-1.5 py-2.5 px-5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold backdrop-blur-md">
                 <Check className="w-4 h-4 text-emerald-400" /> Active Club Member
               </span>
+            ) : userApplication ? (
+              <button
+                onClick={handleJoinClub}
+                className="inline-flex items-center gap-1.5 py-2.5 px-5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold backdrop-blur-md hover:bg-amber-500/30 transition-all"
+                title="View your submitted application"
+              >
+                Application {userApplication.status.replace('_', ' ')}
+              </button>
             ) : (
               <button
                 onClick={handleJoinClub}
-                className="py-2.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs shadow-lg shadow-brand-600/30 transition-all hover:scale-105 active:scale-95"
+                className={`py-2.5 px-6 rounded-xl font-bold text-xs shadow-lg transition-all active:scale-95 ${
+                  hasOpenDrives
+                    ? 'bg-brand-600 hover:bg-brand-500 text-white shadow-brand-600/30 hover:scale-105'
+                    : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80'
+                }`}
               >
                 Join {club.name}
               </button>
@@ -180,7 +231,7 @@ export const ClubDetailPage = () => {
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              Recruitment Drives ({club.recruitmentDrives?.length || 0})
+              Recruitment Drives ({openDrives.length})
             </button>
             <button
               onClick={() => setActiveTab('announcements')}
@@ -192,16 +243,6 @@ export const ClubDetailPage = () => {
             >
               Announcements ({club.announcements?.length || 0})
             </button>
-            <button
-              onClick={() => setActiveTab('members')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'members'
-                  ? 'bg-brand-600 text-white shadow-md shadow-brand-600/20'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Members Roster ({club.members?.length || 0})
-            </button>
           </div>
 
           {/* Tab 1: Events */}
@@ -211,22 +252,25 @@ export const ClubDetailPage = () => {
                 club.events.map((evt) => (
                   <div
                     key={evt.id}
-                    className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 card-hover"
+                    className="p-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 card-hover"
                   >
-                    <div className="space-y-1.5">
+                    <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <Badge variant={evt.category} />
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-slate-400 font-medium">
                           {new Date(evt.startDateTime).toLocaleDateString()}
                         </span>
                       </div>
                       <h4 className="font-bold text-base text-slate-900">{evt.title}</h4>
-                      <p className="text-xs text-slate-500 line-clamp-1">{evt.venue}</p>
+                      <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                        {evt.venue}
+                      </p>
                     </div>
 
                     <Link
                       to={`/events/${evt.slug}`}
-                      className="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold self-start sm:self-auto shrink-0 transition-colors"
+                      className="py-2 px-4 rounded-xl border border-slate-200 hover:border-brand-500 hover:text-brand-600 font-bold text-xs transition-colors shrink-0"
                     >
                       View Event Pass
                     </Link>
@@ -241,44 +285,55 @@ export const ClubDetailPage = () => {
           {/* Tab 2: Recruitment Drives */}
           {activeTab === 'recruitment' && (
             <div className="space-y-4">
-              {club.recruitmentDrives?.length > 0 ? (
-                club.recruitmentDrives.map((drive) => (
-                  <div
-                    key={drive.id}
-                    className="p-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm space-y-4 card-hover"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                            OPEN RECRUITMENT
-                          </span>
-                          <span className="text-xs text-slate-400 flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5" /> Deadline:{' '}
-                            {new Date(drive.deadline).toLocaleDateString()}
-                          </span>
+              {openDrives.length > 0 ? (
+                openDrives.map((drive) => {
+                  const applied = drive.applications?.find((a) => a.userId === user?.id);
+                  return (
+                    <div
+                      key={drive.id}
+                      className="p-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm space-y-4 card-hover"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                              OPEN RECRUITMENT
+                            </span>
+                            <span className="text-xs text-slate-400 flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" /> Deadline:{' '}
+                              {new Date(drive.deadline).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <h4 className="font-bold text-lg text-slate-900 mt-2">{drive.title}</h4>
                         </div>
-                        <h4 className="font-bold text-lg text-slate-900 mt-2">{drive.title}</h4>
+
+                        {user?.role !== 'ADMIN' && (
+                          applied ? (
+                            <span className="py-1.5 px-3.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold shrink-0">
+                              Applied ({applied.status.replace('_', ' ')})
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => setSelectedDrive(drive)}
+                              className="py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-md shadow-brand-600/20 shrink-0"
+                            >
+                              Apply for Role
+                            </button>
+                          )
+                        )}
                       </div>
 
-                      <button
-                        onClick={() => setSelectedDrive(drive)}
-                        className="py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-md shadow-brand-600/20"
-                      >
-                        Apply for Role
-                      </button>
+                      <p className="text-xs text-slate-600 leading-relaxed">{drive.description}</p>
+                      <div className="p-3 rounded-xl bg-slate-50 text-xs text-slate-700 border border-slate-100 font-medium">
+                        <strong>Requirements:</strong> {drive.requirements}
+                      </div>
                     </div>
-
-                    <p className="text-xs text-slate-600 leading-relaxed">{drive.description}</p>
-                    <div className="p-3 rounded-xl bg-slate-50 text-xs text-slate-700 border border-slate-100 font-medium">
-                      <strong>Requirements:</strong> {drive.requirements}
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <EmptyState
-                  title="No active recruitment drives"
-                  description="Recruitment for core team positions is currently closed."
+                  title="Club recruitment is not open currently"
+                  description="This club does not have any active recruitment drives at this time. Stay tuned for future membership intake announcements."
                 />
               )}
             </div>
@@ -308,66 +363,77 @@ export const ClubDetailPage = () => {
                         {new Date(ann.createdAt).toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{ann.content}</p>
-                    <div className="pt-2 flex items-center gap-2 text-[11px] text-slate-400">
-                      <span>Posted by {ann.author?.name}</span>
-                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">{ann.content}</p>
                   </div>
                 ))
               ) : (
-                <EmptyState title="No announcements yet" description="Club coordinators have not published notices." />
+                <EmptyState
+                  title="No announcements posted"
+                  description="Check back later for updates and statements from the club executive board."
+                />
               )}
-            </div>
-          )}
-
-          {/* Tab 4: Members */}
-          {activeTab === 'members' && (
-            <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm">
-              <div className="divide-y divide-slate-100">
-                {club.members?.map((m) => (
-                  <div key={m.id} className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={m.user.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(m.user.name)}&background=6366f1&color=fff`}
-                        alt={m.user.name}
-                        className="w-10 h-10 rounded-xl object-cover border border-slate-200"
-                      />
-                      <div>
-                        <h5 className="font-bold text-sm text-slate-900">{m.user.name}</h5>
-                        <p className="text-xs text-slate-400">
-                          {m.user.rollNumber} • {m.user.department}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant={m.role} />
-                  </div>
-                ))}
-              </div>
             </div>
           )}
         </div>
 
-        {/* Right Column: Contact & Leadership */}
+        {/* Right Column: Key Details & Roster */}
         <div className="space-y-6">
+          {/* Coordinator Card */}
           <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
-            <h4 className="font-bold text-sm uppercase tracking-wider text-slate-400">Club Leadership</h4>
-
-            <div className="space-y-3 pt-1">
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Faculty Mentor</span>
-                <p className="text-xs font-bold text-slate-800">{club.facultyCoordinator}</p>
-              </div>
-
-              {club.studentCoordinator && (
-                <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Student Coordinator</span>
-                  <p className="text-xs font-bold text-slate-800">{club.studentCoordinator.name}</p>
-                  <p className="text-xs text-slate-500">{club.studentCoordinator.email}</p>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Student Coordinator</h3>
+            {club.studentCoordinator ? (
+              <div className="flex items-center gap-3">
+                <img
+                  src={club.studentCoordinator.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(club.studentCoordinator.name)}&background=6366f1&color=fff`}
+                  alt={club.studentCoordinator.name}
+                  className="w-12 h-12 rounded-2xl object-cover border border-slate-200"
+                />
+                <div className="overflow-hidden">
+                  <h4 className="font-bold text-sm text-slate-900 truncate">{club.studentCoordinator.name}</h4>
+                  <span className="text-xs text-slate-500 block truncate font-mono">
+                    {club.studentCoordinator.email}
+                  </span>
+                  {club.studentCoordinator.phone && (
+                    <span className="text-[11px] text-slate-400 block">{club.studentCoordinator.phone}</span>
+                  )}
                 </div>
-              )}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 italic">No coordinator assigned</p>
+            )}
+          </div>
+
+          {/* Members Roster Sample */}
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Committee</h3>
+              <span className="text-xs font-bold text-brand-600">{club.members?.length || 0} members</span>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+            <div className="space-y-3">
+              {club.members?.slice(0, 6).map((m) => (
+                <div key={m.id} className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={m.user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(m.user?.name || 'Member')}&background=6366f1&color=fff`}
+                      alt={m.user?.name}
+                      className="w-7 h-7 rounded-lg object-cover border border-slate-200"
+                    />
+                    <div>
+                      <span className="font-semibold text-slate-800 block">{m.user?.name}</span>
+                      <span className="text-[10px] text-slate-400 font-mono">{m.user?.rollNumber}</span>
+                    </div>
+                  </div>
+                  <Badge variant={m.role} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Contact Details */}
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Inquiries & Contact</h3>
+            <div className="space-y-2 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                 <span className="truncate">{club.contactEmail}</span>
@@ -401,7 +467,7 @@ export const ClubDetailPage = () => {
                 placeholder="Explain what motivates you, what initiatives you'd like to run, and how you will contribute..."
                 value={sop}
                 onChange={(e) => setSop(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500"
               />
             </div>
 
@@ -414,7 +480,7 @@ export const ClubDetailPage = () => {
                 placeholder="List technical tools, event coordination history, or past leadership positions..."
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500"
               />
             </div>
 
@@ -427,14 +493,14 @@ export const ClubDetailPage = () => {
                 placeholder="https://github.com/your-username"
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500"
               />
             </div>
 
             <button
               type="submit"
               disabled={submittingApp}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all active:scale-98"
             >
               {submittingApp ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               Submit Candidate Application

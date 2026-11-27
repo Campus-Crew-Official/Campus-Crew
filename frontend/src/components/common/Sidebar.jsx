@@ -11,7 +11,6 @@ import {
   Bell,
   UserCheck,
   Briefcase,
-  QrCode,
   Megaphone,
   ShieldCheck,
   Layers,
@@ -45,7 +44,7 @@ export const Sidebar = () => {
     { to: '/coordinator/events', label: 'Event Manager', icon: Calendar },
     { to: '/coordinator/volunteers', label: 'Volunteer Roster', icon: UserCheck },
     { to: '/coordinator/tasks', label: 'Task Board', icon: CheckSquare },
-    { to: '/coordinator/attendance', label: 'QR Attendance', icon: QrCode },
+    { to: '/coordinator/attendance', label: 'Event Attendance', icon: UserCheck },
     { to: '/coordinator/announcements', label: 'Announcements', icon: Megaphone },
   ];
 
@@ -53,6 +52,7 @@ export const Sidebar = () => {
     { to: '/admin', label: 'Platform Analytics', icon: LayoutDashboard, end: true },
     { to: '/admin/users', label: 'User Directory', icon: Users },
     { to: '/admin/club-approvals', label: 'Club Approvals', icon: ShieldCheck },
+    { to: '/admin/event-approvals', label: 'Venue Approvals', icon: Calendar },
   ];
 
   const links =

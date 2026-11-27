@@ -27,15 +27,8 @@ export const RegisterPage = () => {
     e?.preventDefault();
     setLoading(true);
     try {
-      const user = await register({
-        ...formData,
-        year: parseInt(formData.year),
-      });
-      if (user.role === 'COORDINATOR') {
-        navigate('/coordinator');
-      } else {
-        navigate('/student');
-      }
+      await register({ ...formData, year: parseInt(formData.year), role: 'STUDENT' });
+      navigate('/student');
     } catch (err) {
       // Toast shows error
     } finally {
@@ -171,38 +164,21 @@ export const RegisterPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Initial Account Role
-              </label>
-              <select
-                name="role"
-                value={formData.role}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Password (min 6 characters)
+            </label>
+            <div className="relative">
+              <input
+                type="password"
+                required
+                name="password"
+                placeholder="••••••••"
+                value={formData.password}
                 onChange={handleChange}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm bg-white"
-              >
-                <option value="STUDENT">Student / Volunteer</option>
-                <option value="COORDINATOR">Club Coordinator / Secretary</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Password (min 6 characters)
-              </label>
-              <div className="relative">
-                <input
-                  type="password"
-                  required
-                  name="password"
-                  placeholder="••••••••"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm"
-                />
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-              </div>
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm"
+              />
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             </div>
           </div>
 

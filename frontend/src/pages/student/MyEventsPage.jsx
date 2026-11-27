@@ -38,7 +38,7 @@ export const MyEventsPage = () => {
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">My Event Passes</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Confirmed registrations and digital QR tickets for venue entry
+            Confirmed registrations and digital tickets for venue entry
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export const MyEventsPage = () => {
                   onClick={() => setSelectedTicket(reg)}
                   className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95"
                 >
-                  <Ticket className="w-4 h-4" /> Open Entry QR Pass
+                  <Ticket className="w-4 h-4" /> Open Entry Pass
                 </button>
 
                 <button

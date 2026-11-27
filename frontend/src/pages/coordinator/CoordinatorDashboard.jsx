@@ -10,7 +10,7 @@ import {
   Calendar,
   Briefcase,
   CheckSquare,
-  QrCode,
+  UserCheck,
   Megaphone,
   Download,
   ArrowRight,
@@ -81,7 +81,7 @@ export const CoordinatorDashboard = () => {
             to="/coordinator/attendance"
             className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition-all flex items-center gap-1.5"
           >
-            <QrCode className="w-3.5 h-3.5" /> Check-In Scanner
+            <UserCheck className="w-3.5 h-3.5" /> Event Attendance
           </Link>
         </div>
       </div>

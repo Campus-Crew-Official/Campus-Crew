@@ -1,7 +1,6 @@
 import React from 'react';
-import { QRCodeSVG } from 'qrcode.react';
 import { Modal } from './Modal';
-import { Calendar, MapPin, User, Ticket, Download, CheckCircle2 } from 'lucide-react';
+import { Calendar, MapPin, User, Ticket, Download, CheckCircle2, ShieldCheck, Hash } from 'lucide-react';
 
 export const TicketModal = ({ isOpen, onClose, registration, event }) => {
   if (!registration || !event) return null;
@@ -14,7 +13,7 @@ export const TicketModal = ({ isOpen, onClose, registration, event }) => {
     <Modal isOpen={isOpen} onClose={onClose} title="Official Event Entry Pass" maxWidth="max-w-md">
       <div className="flex flex-col items-center">
         {/* Pass card with perforated edges visual styling */}
-        <div className="w-full bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden border border-indigo-800/40">
+        <div className="w-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden border border-indigo-800/40">
           <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-brand-500/20 rounded-full blur-2xl"></div>
 
           {/* Top header */}
@@ -44,25 +43,20 @@ export const TicketModal = ({ isOpen, onClose, registration, event }) => {
             </div>
           </div>
 
-          {/* QR Code Container */}
+          {/* Official Ticket Pass Box */}
           <div className="flex flex-col items-center justify-center pt-6 pb-2">
-            <div className="p-3 bg-white rounded-2xl shadow-lg border-2 border-white">
-              <QRCodeSVG
-                value={JSON.stringify({
-                  ticketCode: registration.ticketCode,
-                  checkInSecret: event.checkInSecret,
-                })}
-                size={160}
-                level="H"
-                includeMargin={false}
-              />
+            <div className="w-full p-4 bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center text-center backdrop-blur-sm">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 uppercase tracking-wider mb-1">
+                <CheckCircle2 className="w-4 h-4" /> Confirmed Reservation
+              </div>
+              <span className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Ticket Reference Code</span>
+              <div className="font-mono text-xl sm:text-2xl font-black text-brand-300 tracking-widest mt-1 bg-slate-950/80 px-4 py-2 rounded-xl border border-brand-500/30">
+                {registration.ticketCode}
+              </div>
+              <p className="text-[10px] text-slate-400 mt-2">
+                Present this ticket code at the front registration desk for event entry
+              </p>
             </div>
-            <span className="font-mono text-sm tracking-wider font-bold mt-4 text-brand-200">
-              {registration.ticketCode}
-            </span>
-            <span className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Confirmed Reservation
-            </span>
           </div>
         </div>
 

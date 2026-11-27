@@ -137,6 +137,9 @@ export const ClubsPage = () => {
                   src={club.bannerUrl || 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600'}
                   alt={club.name}
                   className="w-full h-full object-cover opacity-70"
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600';
+                  }}
                 />
                 <div className="absolute top-3 right-3">
                   <Badge variant={club.category} />

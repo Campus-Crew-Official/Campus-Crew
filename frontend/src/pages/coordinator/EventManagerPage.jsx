@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,7 +18,13 @@ import {
   CheckCircle2,
   Loader2,
   Ticket,
+  Megaphone,
+  AlertTriangle,
+  ShieldCheck,
+  Send,
+  Info,
 } from 'lucide-react';
+import confetti from 'canvas-confetti';
 
 export const EventManagerPage = () => {
   const { user } = useAuth();
@@ -29,6 +35,7 @@ export const EventManagerPage = () => {
   const [viewingParticipantsEvent, setViewingParticipantsEvent] = useState(null);
   const [participants, setParticipants] = useState([]);
   const [loadingParticipants, setLoadingParticipants] = useState(false);
+  const [publishingId, setPublishingId] = useState(null);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -42,9 +49,10 @@ export const EventManagerPage = () => {
     registrationEndDate: '',
     maxCapacity: 100,
     bannerUrl: '',
-    status: 'REGISTRATION_OPEN',
+    status: 'PENDING_APPROVAL',
   });
   const [submitting, setSubmitting] = useState(false);
+  const [venueConflictWarning, setVenueConflictWarning] = useState(null);
 
   // Get coordinator club
   const { data: clubsData } = useQuery({
@@ -64,6 +72,37 @@ export const EventManagerPage = () => {
 
   const events = eventsData?.data || [];
 
+  // Live Venue Clash Check during form input
+  useEffect(() => {
+    if (!formData.venue || !formData.startDateTime || !formData.endDateTime) {
+      setVenueConflictWarning(null);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        const excludeIdParam = editingEvent?.id ? `&excludeEventId=${editingEvent.id}` : '';
+        const res = await api.get(
+          `/events/check-venue?venue=${encodeURIComponent(formData.venue)}&startDateTime=${encodeURIComponent(
+            formData.startDateTime
+          )}&endDateTime=${encodeURIComponent(formData.endDateTime)}${excludeIdParam}`
+        );
+        if (res.data?.conflicts?.length > 0) {
+          const clash = res.data.conflicts[0];
+          setVenueConflictWarning(
+            `Venue clash warning: "${clash.title}" (${clash.club?.name}) has already reserved "${formData.venue}" for this slot. Please pick an alternative venue or time.`
+          );
+        } else {
+          setVenueConflictWarning(null);
+        }
+      } catch (err) {
+        // ignore check errors
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [formData.venue, formData.startDateTime, formData.endDateTime, editingEvent]);
+
   const handleOpenCreate = () => {
     setFormData({
       title: '',
@@ -77,9 +116,10 @@ export const EventManagerPage = () => {
       registrationEndDate: '',
       maxCapacity: 100,
       bannerUrl: '',
-      status: 'REGISTRATION_OPEN',
+      status: 'PENDING_APPROVAL',
     });
     setEditingEvent(null);
+    setVenueConflictWarning(null);
     setIsCreateOpen(true);
   };
 
@@ -99,6 +139,7 @@ export const EventManagerPage = () => {
       bannerUrl: evt.bannerUrl || '',
       status: evt.status,
     });
+    setVenueConflictWarning(null);
     setIsCreateOpen(true);
   };
 
@@ -108,10 +149,16 @@ export const EventManagerPage = () => {
     try {
       if (editingEvent) {
         await api.put(`/events/${editingEvent.id}`, formData);
-        addToast('Event updated successfully! Attendees notified.', 'success');
+        addToast(
+          'Event updated! If venue or timing was changed, it has been resubmitted for Admin review.',
+          'success'
+        );
       } else {
         await api.post('/events', { ...formData, clubId });
-        addToast('Event published successfully!', 'success');
+        addToast(
+          'Event submitted successfully! Awaiting Admin approval for venue reservation before publishing.',
+          'success'
+        );
       }
       setIsCreateOpen(false);
       refetch();
@@ -119,6 +166,23 @@ export const EventManagerPage = () => {
       addToast(err.message, 'error');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handlePublishEvent = async (evt) => {
+    setPublishingId(evt.id);
+    try {
+      await api.post(`/events/${evt.id}/publish`);
+      confetti({ particleCount: 80, spread: 80, origin: { y: 0.6 } });
+      addToast(
+        `🎉 "${evt.title}" published! An announcement has been broadcast to all club members.`,
+        'success'
+      );
+      refetch();
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setPublishingId(null);
     }
   };
 
@@ -136,20 +200,20 @@ export const EventManagerPage = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Event Operations</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Organize workshops, manage registrations, track capacity, and download event reports
+            Organize workshops, submit venue bookings for administrative approval, and broadcast announcements
           </p>
         </div>
 
         <button
           onClick={handleOpenCreate}
-          className="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md transition-all self-start sm:self-auto"
+          className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md transition-all self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" /> Create New Event
+          <Plus className="w-4 h-4" /> Propose New Event
         </button>
       </div>
 
@@ -165,7 +229,7 @@ export const EventManagerPage = () => {
                   <th className="py-3.5 px-6">Category</th>
                   <th className="py-3.5 px-6">Date & Venue</th>
                   <th className="py-3.5 px-6">Bookings / Capacity</th>
-                  <th className="py-3.5 px-6">Status</th>
+                  <th className="py-3.5 px-6">Approval & Status</th>
                   <th className="py-3.5 px-6 text-right">Actions</th>
                 </tr>
               </thead>
@@ -174,8 +238,13 @@ export const EventManagerPage = () => {
                   const percent = Math.min(100, Math.round((evt.registeredCount / evt.maxCapacity) * 100));
                   return (
                     <tr key={evt.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-4 px-6 font-bold text-slate-900 max-w-xs truncate">
-                        {evt.title}
+                      <td className="py-4 px-6 font-bold text-slate-900 max-w-xs">
+                        <div className="truncate">{evt.title}</div>
+                        {evt.status === 'REJECTED' && evt.adminNotes && (
+                          <div className="text-[10px] text-rose-600 font-medium mt-1 bg-rose-50 p-1.5 rounded-lg border border-rose-100">
+                            <strong>Admin feedback:</strong> {evt.adminNotes}
+                          </div>
+                        )}
                       </td>
                       <td className="py-4 px-6">
                         <Badge variant={evt.category} />
@@ -199,10 +268,37 @@ export const EventManagerPage = () => {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <Badge variant={evt.status} />
+                        <div className="space-y-1">
+                          <Badge variant={evt.status} />
+                          {evt.status === 'PENDING_APPROVAL' && (
+                            <div className="text-[10px] text-amber-600 font-medium flex items-center gap-1">
+                              <Clock className="w-3 h-3 shrink-0" />
+                              <span>Awaiting Venue Approval</span>
+                            </div>
+                          )}
+                          {evt.status === 'APPROVED' && (
+                            <div className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
+                              <ShieldCheck className="w-3 h-3 shrink-0" />
+                              <span>Approved • Ready to Announce</span>
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td className="py-4 px-6 text-right">
                         <div className="flex items-center justify-end gap-2">
+                          {/* Publish & Announce Button for Approved Events */}
+                          {evt.status === 'APPROVED' && (
+                            <button
+                              onClick={() => handlePublishEvent(evt)}
+                              disabled={publishingId === evt.id}
+                              className="py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all"
+                              title="Publish event to Announcements and open registrations"
+                            >
+                              <Megaphone className="w-3.5 h-3.5" />
+                              <span>{publishingId === evt.id ? 'Publishing...' : 'Publish & Announce'}</span>
+                            </button>
+                          )}
+
                           <button
                             onClick={() => handleViewParticipants(evt)}
                             className="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors"
@@ -223,7 +319,7 @@ export const EventManagerPage = () => {
                           <button
                             onClick={() => handleOpenEdit(evt)}
                             className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-                            title="Edit event"
+                            title={evt.status === 'REJECTED' ? 'Edit venue/time & resubmit' : 'Edit event'}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
@@ -247,10 +343,20 @@ export const EventManagerPage = () => {
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title={editingEvent ? 'Modify Event Details' : 'Create New Event'}
+        title={editingEvent ? 'Modify Event Schedule & Venue' : 'Propose New Campus Event'}
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-900 text-xs flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold">Administrative Venue Approval</p>
+              <p className="text-[11px] text-indigo-700 mt-0.5">
+                To prevent venue collisions, your proposed venue and time slot will be reviewed by administrators. Once approved, you can publish it directly to announcements.
+              </p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -350,6 +456,14 @@ export const EventManagerPage = () => {
             </div>
           </div>
 
+          {/* Live Venue Conflict Notification */}
+          {venueConflictWarning && (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>{venueConflictWarning}</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -394,38 +508,17 @@ export const EventManagerPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Status
-              </label>
-              <select
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
-              >
-                <option value="REGISTRATION_OPEN">REGISTRATION OPEN</option>
-                <option value="PUBLISHED">PUBLISHED (Upcoming)</option>
-                <option value="REGISTRATION_CLOSED">REGISTRATION CLOSED</option>
-                <option value="ONGOING">ONGOING</option>
-                <option value="COMPLETED">COMPLETED</option>
-                <option value="DRAFT">DRAFT</option>
-                <option value="CANCELLED">CANCELLED</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Banner URL (Optional)
-              </label>
-              <input
-                type="url"
-                placeholder="https://images.unsplash.com/..."
-                value={formData.bannerUrl}
-                onChange={(e) => setFormData({ ...formData, bannerUrl: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Banner URL (Optional)
+            </label>
+            <input
+              type="url"
+              placeholder="https://images.unsplash.com/..."
+              value={formData.bannerUrl}
+              onChange={(e) => setFormData({ ...formData, bannerUrl: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
           </div>
 
           <div>
@@ -445,9 +538,15 @@ export const EventManagerPage = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all"
+            className="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
           >
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Save & Publish Event'}
+            {submitting ? (
+              <Loader2 className="w-4 h-4 animate-spin mx-auto" />
+            ) : editingEvent ? (
+              'Save & Resubmit for Approval'
+            ) : (
+              'Submit for Admin Venue Approval'
+            )}
           </button>
         </form>
       </Modal>

@@ -199,12 +199,14 @@ export const EventDetailPage = () => {
                       )}
                     </div>
 
-                    <button
-                      onClick={() => setSelectedOpp(opp)}
-                      className="py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 shadow-sm transition-all active:scale-98 self-start sm:self-auto"
-                    >
-                      Apply as Volunteer
-                    </button>
+                    {user?.role !== 'ADMIN' && (
+                      <button
+                        onClick={() => setSelectedOpp(opp)}
+                        className="py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 shadow-sm transition-all active:scale-98 self-start sm:self-auto"
+                      >
+                        Apply as Volunteer
+                      </button>
+                    )}
                   </div>
                 ))
               ) : (
@@ -263,7 +265,14 @@ export const EventDetailPage = () => {
 
             {/* Registration Action Buttons */}
             <div>
-              {isRegistered ? (
+              {user?.role === 'ADMIN' ? (
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs text-center space-y-1">
+                  <span className="font-bold text-slate-800 block text-xs">Administrative Overview</span>
+                  <p className="text-[11px] text-slate-500">
+                    Event registration and volunteer tasks are reserved for campus students.
+                  </p>
+                </div>
+              ) : isRegistered ? (
                 <div className="space-y-3">
                   <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
                     <div className="flex items-center gap-2 font-bold text-xs">
@@ -278,7 +287,7 @@ export const EventDetailPage = () => {
                     onClick={() => setTicketModalOpen(true)}
                     className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all active:scale-98"
                   >
-                    <Ticket className="w-4 h-4" /> View Entry Pass & QR Code
+                    <Ticket className="w-4 h-4" /> View Entry Pass
                   </button>
 
                   <button
@@ -346,7 +355,7 @@ export const EventDetailPage = () => {
         </div>
       </div>
 
-      {/* Ticket QR Modal */}
+      {/* Ticket Pass Modal */}
       {event.userRegistration && (
         <TicketModal
           isOpen={ticketModalOpen}

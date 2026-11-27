@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Shield,
   Zap,
-  QrCode,
   Megaphone,
 } from 'lucide-react';
 
@@ -67,7 +66,7 @@ export const LandingPage = () => {
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Real-Time Socket.IO Reminders
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> QR-Verified Attendance & Points
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Verified Attendance & Points
               </span>
             </div>
           </div>
@@ -149,7 +148,7 @@ export const LandingPage = () => {
               </span>
               <h5 className="font-bold text-base text-white">Student Experience</h5>
               <ul className="text-xs text-slate-300 space-y-2">
-                <li>• Instant digital pass with entry QR code</li>
+                <li>• Instant digital pass with entry ticket code</li>
                 <li>• Task board with progress updates</li>
                 <li>• 1-click replacement requests if unavailable</li>
                 <li>• Personal points audit trail</li>
@@ -164,7 +163,7 @@ export const LandingPage = () => {
               <ul className="text-xs text-slate-300 space-y-2">
                 <li>• Candidate recruitment shortlisting & SOP review</li>
                 <li>• Volunteer task delegation with deadlines</li>
-                <li>• QR entry gate scanner for attendance</li>
+                <li>• Desk check-in roster for attendance</li>
                 <li>• CSV report export for faculty records</li>
               </ul>
             </div>

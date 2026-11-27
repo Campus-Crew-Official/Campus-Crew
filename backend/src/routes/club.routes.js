@@ -9,6 +9,7 @@ import {
   removeMember,
   approveClub,
   rejectClub,
+  assignClubCoordinator,
 } from '../controllers/club.controller.js';
 import { authenticate, optionalAuthenticate } from '../middleware/auth.js';
 import { requireRole, requireClubCoordinator } from '../middleware/role.js';
@@ -31,5 +32,6 @@ router.delete('/:id/members/:memberId', authenticate, requireClubCoordinator('id
 // Admin-Only Actions
 router.patch('/:id/approve', authenticate, requireRole('ADMIN'), approveClub);
 router.patch('/:id/reject', authenticate, requireRole('ADMIN'), rejectClub);
+router.patch('/:id/coordinator', authenticate, requireRole('ADMIN'), assignClubCoordinator);
 
 export default router;

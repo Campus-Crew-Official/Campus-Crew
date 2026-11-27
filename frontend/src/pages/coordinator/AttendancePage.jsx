@@ -4,18 +4,16 @@ import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { Badge } from '../../components/common/Badge';
-import { QRScannerModal } from '../../components/common/QRScannerModal';
 import { TableSkeleton } from '../../components/common/Skeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import {
-  QrCode,
+  UserCheck,
   CheckCircle2,
   Calendar,
   Users,
   Download,
   Search,
   Check,
-  UserCheck,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -24,7 +22,6 @@ export const AttendancePage = () => {
   const { addToast } = useToast();
 
   const [selectedEventId, setSelectedEventId] = useState('');
-  const [scannerOpen, setScannerOpen] = useState(false);
   const [search, setSearch] = useState('');
 
   // Get coordinator club & events
@@ -57,7 +54,6 @@ export const AttendancePage = () => {
   });
 
   const stats = statsData?.data || {};
-  const attendances = stats.attendances || [];
 
   // Also fetch full registered participants to see who attended vs who hasn't
   const { data: participantsData, refetch: refetchParticipants } = useQuery({
@@ -72,7 +68,7 @@ export const AttendancePage = () => {
     try {
       await api.post(`/attendance/events/${activeEventId}/manual`, { userId });
       confetti({ particleCount: 40, spread: 50, origin: { y: 0.6 } });
-      addToast(`Attendance recorded manually for ${studentName}`, 'success');
+      addToast(`Attendance recorded for ${studentName}`, 'success');
       refetch();
       refetchParticipants();
     } catch (err) {
@@ -92,21 +88,14 @@ export const AttendancePage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">QR Gate Attendance Tracker</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Event Attendance Tracker</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time participant check-in verification and attendance statistics
+            Participant desk check-in verification and event attendance statistics
           </p>
         </div>
 
         {activeEvent && (
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setScannerOpen(true)}
-              className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md shadow-brand-600/20 transition-all active:scale-95"
-            >
-              <QrCode className="w-4 h-4" /> Launch QR Scanner
-            </button>
-
             <a
               href={`http://localhost:5001/api/analytics/events/${activeEvent.id}/export-csv`}
               download
@@ -195,8 +184,8 @@ export const AttendancePage = () => {
                   <th className="py-3 px-6">Student Name</th>
                   <th className="py-3 px-6">Roll Number</th>
                   <th className="py-3 px-6">Department</th>
-                  <th className="py-3 px-6">Verification Method</th>
-                  <th className="py-3 px-6 text-right">Gate Status</th>
+                  <th className="py-3 px-6">Check-In Status</th>
+                  <th className="py-3 px-6 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -212,11 +201,11 @@ export const AttendancePage = () => {
                       <td className="py-3.5 px-6 text-slate-500">{p.user?.department}</td>
                       <td className="py-3.5 px-6">
                         {isCheckedIn ? (
-                          <span className="font-semibold text-slate-700">
-                            {p.attendance.method === 'QR_SCAN' ? '📱 QR Code Scan' : '✍️ Manual Desk Check'}
+                          <span className="font-semibold text-emerald-700">
+                            Present
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic">Pending Entry</span>
+                          <span className="text-slate-400 italic">Not Checked In</span>
                         )}
                       </td>
                       <td className="py-3.5 px-6 text-right">
@@ -228,7 +217,7 @@ export const AttendancePage = () => {
                         ) : (
                           <button
                             onClick={() => handleManualCheckIn(p.userId, p.user?.name)}
-                            className="py-1 px-3 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-600 text-slate-700 font-bold text-xs transition-colors"
+                            className="py-1 px-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors"
                           >
                             Mark Present
                           </button>
@@ -247,19 +236,6 @@ export const AttendancePage = () => {
           />
         )}
       </div>
-
-      {/* QR Scanner Modal */}
-      {activeEvent && (
-        <QRScannerModal
-          isOpen={scannerOpen}
-          onClose={() => setScannerOpen(false)}
-          event={activeEvent}
-          onCheckInSuccess={() => {
-            refetch();
-            refetchParticipants();
-          }}
-        />
-      )}
     </div>
   );
 };

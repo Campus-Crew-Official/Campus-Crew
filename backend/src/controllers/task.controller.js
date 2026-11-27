@@ -16,6 +16,11 @@ export const createTask = async (req, res, next) => {
       return sendError(res, 'Event not found', 404);
     }
 
+    const assignedUser = await prisma.user.findUnique({ where: { id: assignedToUserId } });
+    if (assignedUser && assignedUser.role === 'ADMIN') {
+      return sendError(res, 'Volunteer tasks cannot be assigned to administrators.', 400);
+    }
+
     const task = await prisma.task.create({
       data: {
         eventId,

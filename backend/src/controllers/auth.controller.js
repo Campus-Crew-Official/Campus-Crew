@@ -31,7 +31,7 @@ export const register = async (req, res, next) => {
         department,
         year,
         phone,
-        role: role === 'COORDINATOR' ? 'COORDINATOR' : 'STUDENT',
+        role: 'STUDENT',
         status: 'ACTIVE',
         notificationPreference: {
           create: {

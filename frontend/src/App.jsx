@@ -37,6 +37,7 @@ import { AnnouncementsManagerPage } from './pages/coordinator/AnnouncementsManag
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { UserManagementPage } from './pages/admin/UserManagementPage';
 import { ClubApprovalsPage } from './pages/admin/ClubApprovalsPage';
+import { EventApprovalsPage } from './pages/admin/EventApprovalsPage';
 
 export default function App() {
   return (
@@ -54,7 +55,7 @@ export default function App() {
       </Route>
 
       {/* Student Protected Space */}
-      <Route element={<DashboardLayout />}>
+      <Route element={<DashboardLayout allowedRoles={['STUDENT', 'COORDINATOR']} />}>
         <Route path="/student" element={<StudentDashboard />} />
         <Route path="/student/clubs" element={<MyClubsPage />} />
         <Route path="/student/applications" element={<MyApplicationsPage />} />
@@ -85,6 +86,7 @@ export default function App() {
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/admin/users" element={<UserManagementPage />} />
         <Route path="/admin/club-approvals" element={<ClubApprovalsPage />} />
+        <Route path="/admin/event-approvals" element={<EventApprovalsPage />} />
       </Route>
 
       {/* Catch-all */}

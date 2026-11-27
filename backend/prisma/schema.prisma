@@ -73,12 +73,15 @@ enum EventCategory {
 
 enum EventStatus {
   DRAFT
+  PENDING_APPROVAL
+  APPROVED
   PUBLISHED
   REGISTRATION_OPEN
   REGISTRATION_CLOSED
   ONGOING
   COMPLETED
   CANCELLED
+  REJECTED
 }
 
 enum RegistrationStatus {
@@ -176,6 +179,7 @@ model User {
   clubMemberships        ClubMembership[]
   recruitmentApplications RecruitmentApplication[]
   createdEvents          Event[]                 @relation("EventCreator")
+  approvedEvents         Event[]                 @relation("EventApprover")
   eventRegistrations     EventRegistration[]
   volunteerApplications  VolunteerApplication[]
   volunteerAssignments   VolunteerAssignment[]   @relation("AssignedVolunteer")
@@ -293,8 +297,12 @@ model Event {
   registrationEndDate   DateTime
   maxCapacity           Int
   registeredCount       Int                    @default(0)
-  status                EventStatus            @default(DRAFT)
-  requiresApproval      Boolean                @default(false)
+  status                EventStatus            @default(PENDING_APPROVAL)
+  requiresApproval      Boolean                @default(true)
+  adminNotes            String?
+  approvedById          String?
+  approvedBy            User?                  @relation("EventApprover", fields: [approvedById], references: [id])
+  approvedAt            DateTime?
   checkInSecret         String                 @unique @default(cuid())
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt

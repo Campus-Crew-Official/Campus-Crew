@@ -7,12 +7,10 @@ import { CardSkeleton } from '../../components/common/Skeleton';
 import {
   ShieldCheck,
   Users,
-  Award,
   Calendar,
   Layers,
   ArrowRight,
-  TrendingUp,
-  AlertCircle,
+  Clock,
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
@@ -41,7 +39,14 @@ export const AdminDashboard = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to="/admin/event-approvals"
+            className="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition-all flex items-center gap-2 active:scale-95"
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Venue Approvals ({stats.pendingEvents || 0})</span>
+          </Link>
           <Link
             to="/admin/club-approvals"
             className="py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md shadow-purple-600/30 transition-all flex items-center gap-2 active:scale-95"
@@ -101,13 +106,15 @@ export const AdminDashboard = () => {
 
         <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-2 card-hover">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Contribution Points</span>
-            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-              <Award className="w-4 h-4" />
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Venue Approvals</span>
+            <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
+              <Clock className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-emerald-600">{stats.totalPoints || 0} pts</p>
-          <span className="text-[11px] text-slate-400">Awarded across campus</span>
+          <p className="text-2xl font-black text-amber-600">{stats.pendingEvents || 0}</p>
+          <Link to="/admin/event-approvals" className="text-[11px] font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+            Review Queue <ArrowRight className="w-3 h-3" />
+          </Link>
         </div>
       </div>
 

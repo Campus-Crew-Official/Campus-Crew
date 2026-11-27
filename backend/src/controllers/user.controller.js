@@ -37,6 +37,16 @@ export const listUsers = async (req, res, next) => {
           role: true,
           status: true,
           createdAt: true,
+          clubMemberships: {
+            where: { status: 'ACTIVE' },
+            select: {
+              id: true,
+              role: true,
+              club: {
+                select: { id: true, name: true, slug: true, studentCoordinatorId: true },
+              },
+            },
+          },
           _count: {
             select: {
               clubMemberships: { where: { status: 'ACTIVE' } },
@@ -88,6 +98,26 @@ export const updateUserRole = async (req, res, next) => {
 
     if (!['ADMIN', 'COORDINATOR', 'STUDENT'].includes(role)) {
       return sendError(res, 'Invalid role.', 400);
+    }
+
+    if (role === 'COORDINATOR') {
+      return sendError(
+        res,
+        'To appoint an individual as Coordinator, you must specify the club they belong to. Please use the Club Coordinator assignment action.',
+        400
+      );
+    }
+
+    if (role === 'STUDENT') {
+      // Clear them as student coordinator from any club
+      await prisma.club.updateMany({
+        where: { studentCoordinatorId: id },
+        data: { studentCoordinatorId: null },
+      });
+      await prisma.clubMembership.updateMany({
+        where: { userId: id, role: 'COORDINATOR' },
+        data: { role: 'MEMBER' },
+      });
     }
 
     const user = await prisma.user.update({
